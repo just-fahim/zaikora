@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catalog Admin — ZAIKORA</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#3A1118" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css?v=12.0.1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="logo.png" />
+</head>
+<body>
+  <header class="site-nav is-solid">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-logo-ring"><img src="logo.png" alt="ZAIKORA" /></div>
+        <div class="nav-brand-text">
+          <span class="nav-brand-name">ZAIKORA</span>
+          <span class="nav-brand-sub">Catalog Admin</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <a href="index.html#collection" class="btn-ghost">View Store →</a>
+        <button type="button" class="btn-secondary" id="adminLogoutBtn" hidden style="padding:8px 14px;font-size:12px;">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <!-- Real Firebase Admin Login Gate (no hardcoded PIN in code!) -->
+      <section class="admin-gate" id="adminGate">
+        <span class="eyebrow">Firebase Auth · Owner Access</span>
+        <h1 class="section-heading" style="font-size:2.4rem;">Admin Login</h1>
+        <p style="font-size:13.5px;color:var(--cream-muted);">Sign in with your authorized Firebase Admin email (<strong>zaikoraindia@gmail.com</strong>) to manage live catalog, prices, stock, and customer orders across all devices.</p>
+        <form id="adminPinForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field">
+            <label for="adminEmailInput">Admin Email</label>
+            <input id="adminEmailInput" type="email" class="input" required value="zaikoraindia@gmail.com" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="adminPinInput">Password</label>
+            <input id="adminPinInput" type="password" class="input" required placeholder="Firebase Admin Password" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn-primary" id="adminLoginSubmit" style="width:100%;">Sign In to Dashboard</button>
+          <button type="button" class="btn-ghost" id="adminForgotBtn" style="width:100%;justify-content:center;font-size:12px;">Forgot Password? Send Reset Email</button>
+        </form>
+        <p style="font-size:11.5px;color:var(--cream-dim);">First time? Add this email &amp; password in Firebase Console → Authentication → Users and publish <code>firestore.rules</code>.</p>
+      </section>
+
+      <!-- Admin Dashboard -->
+      <section id="adminApp" hidden>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;">
+          <div>
+            <span class="eyebrow">Owner Dashboard</span>
+            <h1 class="section-heading" style="margin-top:6px;">Catalog &amp; Orders</h1>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button type="button" class="filter-pill is-active" id="adminTabCatalog">Catalog</button>
+            <button type="button" class="filter-pill" id="adminTabOrders">Orders</button>
+            <button type="button" class="filter-pill" id="adminTabCloud">Cloud Sync (Free)</button>
+            <button type="button" class="btn-primary" id="newProductBtn">+ Add Product</button>
+          </div>
+        </div>
+
+        <div class="admin-notice">
+          <strong>Live Firebase Sync (<code>zaikora</code>):</strong> Product updates, prices, stock, and order statuses sync live across all customer devices once <code>firestore.rules</code> is published in Firebase Console. Use <strong>Export JSON / CSV</strong> to back up anytime.
+        </div>
+
+        <div class="admin-kpis" id="adminKpis"></div>
+
+        <div id="catalogPanel">
+
+        <div class="admin-toolbar">
+          <div class="admin-toolbar-group">
+            <input type="text" id="adminSearch" class="input" placeholder="Search products..." style="width:220px;padding:9px 12px;font-size:13px;" />
+            <label class="btn-secondary" style="padding:9px 14px;font-size:12px;cursor:pointer;">
+              Upload Catalog (CSV / JSON)
+              <input type="file" id="bulkUploadInput" accept=".csv,.json" hidden />
+            </label>
+            <button type="button" class="btn-ghost" id="downloadSampleCsvBtn">Sample CSV</button>
+          </div>
+
+          <div class="admin-toolbar-group">
+            <button type="button" class="btn-ghost" id="exportCsvBtn">Export CSV</button>
+            <button type="button" class="btn-ghost" id="exportJsonBtn">Export JSON</button>
+            <button type="button" class="btn-ghost" id="resetCatalogBtn" style="color:#E28A8A;">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>MRP (₹/100g)</th>
+                <th>Discount Price (₹)</th>
+                <th>Discount</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+        </div>
+
+        <!-- ORDERS PANEL -->
+        <div id="ordersPanel" hidden>
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;">
+            <div class="filter-row" id="orderFilterRow" style="margin-bottom:0;"></div>
+            <button type="button" class="btn-secondary" id="exportOrdersCsvBtn" style="padding:8px 14px;font-size:12px;">Export Orders CSV</button>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Payment</th>
+                  <th>Total</th>
+                  <th>Stage</th>
+                  <th>Next Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- FREE FIREBASE CLOUD SYNC PANEL -->
+        <div id="cloudPanel" hidden class="panel-card" style="max-width:680px;">
+          <span class="eyebrow">Connected · Project: zaikora</span>
+          <h2 style="font-family:var(--font-serif);font-size:2rem;margin:6px 0 10px;">Live Multi-Device Sync (Firebase)</h2>
+          <p style="font-size:13.5px;color:var(--cream-muted);line-height:1.6;margin-bottom:16px;">
+            Your site is wired to Firebase project <strong>zaikora</strong> (Firestore + Auth) plus <strong>Web3Forms</strong> order email alerts. After completing the 3-minute setup in <code>FIREBASE_SETUP.md</code>, click <strong>Push Catalog to Cloud</strong> once to publish your live store prices &amp; stock to every customer.
+          </p>
+          <form id="cloudCfgForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="field">
+              <label for="cloudProjectId">Firebase Project ID</label>
+              <input id="cloudProjectId" class="input" placeholder="zaikora" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="submit" class="btn-primary">Save Cloud Config</button>
+              <button type="button" class="btn-ghost" id="cloudPushBtn">Push Catalog to Cloud</button>
+              <button type="button" class="btn-ghost" id="cloudPullBtn">Pull Catalog from Cloud</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Add Product</h2>
+        <button type="button" class="cart-close" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="productForm" style="display:flex;flex-direction:column;gap:14px;">
+        <input type="hidden" id="editProdId" />
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fName">Product Name *</label>
+            <input id="fName" class="input" required placeholder="e.g. Kashmiri Saffron" />
+          </div>
+          <div class="field">
+            <label for="fCategory">Category *</label>
+            <select id="fCategory" class="select">
+              <option value="Whole Spices">Whole Spices</option>
+              <option value="Ground Spices">Ground Spices</option>
+              <option value="Dry Fruits">Dry Fruits</option>
+              <option value="Spice Blends">Spice Blends</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="fMrp">MRP ₹ / 100g *</label>
+            <input id="fMrp" type="number" min="1" step="1" class="input" required placeholder="120" />
+          </div>
+          <div class="field">
+            <label for="fDiscount">Discounted ₹ / 100g</label>
+            <input id="fDiscount" type="number" min="0" step="1" class="input" placeholder="Leave blank = no discount" />
+          </div>
+          <div class="field">
+            <label for="fQty">Quantity (packs) *</label>
+            <input id="fQty" type="number" min="0" step="1" class="input" required placeholder="25" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="fBadge">Badge Label</label>
+            <input id="fBadge" class="input" placeholder="e.g. Bestseller" />
+          </div>
+          <div class="field">
+            <label for="fOrigin">Origin</label>
+            <input id="fOrigin" class="input" placeholder="e.g. Wayanad, Kerala" />
+          </div>
+          <div class="field">
+            <label for="fShelfLife">Shelf Life</label>
+            <input id="fShelfLife" class="input" placeholder="12 Months" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="fForm">Form / Grade</label>
+            <input id="fForm" class="input" placeholder="Whole Seeds / Powder" />
+          </div>
+          <div class="field">
+            <label for="fPacks">Pack Sizes (e.g. 50g, 100g, 250g)</label>
+            <input id="fPacks" class="input" placeholder="100g, 250g, 500g, 1kg" />
+          </div>
+          <div class="field">
+            <label for="fInStock">Availability</label>
+            <select id="fInStock" class="select">
+              <option value="true">In Stock</option>
+              <option value="false">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fImageUrl">Image URL or Path</label>
+            <input id="fImageUrl" class="input" placeholder="assets/pouch-closed.webp" />
+          </div>
+          <div class="field">
+            <label for="fImageFile">Or Upload Image File</label>
+            <input id="fImageFile" type="file" accept="image/*" class="input" style="padding:8px;" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fShortDesc">Short Summary (shown on product card)</label>
+          <input id="fShortDesc" class="input" placeholder="Concise one-line description..." />
+        </div>
+
+        <div class="field">
+          <label for="fDesc">Full Description (shown on product page)</label>
+          <textarea id="fDesc" rows="3" class="textarea" placeholder="Origin, aroma, processing, and kitchen uses..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="fNotes">Tasting Notes</label>
+            <input id="fNotes" class="input" placeholder="Warm, earthy, crisp finish" />
+          </div>
+          <div class="field">
+            <label for="fStorage">Storage Instructions</label>
+            <input id="fStorage" class="input" placeholder="Keep sealed in cool, dry shade" />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;">
+          <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="firebase-service.js?v=12.0.1"></script>
+  <script src="catalog.js?v=12.0.1"></script>
+  <script src="admin.js?v=12.0.1"></script>
+</body>
+</html>

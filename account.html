@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account &amp; Order Tracking — ZAIKORA</title>
+  <meta name="description" content="Log in to your ZAIKORA account, view order history, print receipts, or track your spice &amp; dry fruit delivery live." />
+  <meta name="theme-color" content="#3A1118" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css?v=12.0.1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="canonical" href="https://zaikora.netlify.app/account.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ZAIKORA" />
+  <meta property="og:image" content="https://zaikora.netlify.app/assets/og-image.jpg" />
+  <meta property="og:url" content="https://zaikora.netlify.app/account.html" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C7LCF1NZ20"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-C7LCF1NZ20');</script>
+</head>
+<body>
+  <header class="site-nav is-solid">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand">
+        <div class="nav-logo-ring"><img src="logo.png" alt="ZAIKORA" /></div>
+        <div class="nav-brand-text">
+          <span class="nav-brand-name">ZAIKORA</span>
+          <span class="nav-brand-sub">Spices &amp; Dryfruits</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html#collection">Shop</a>
+        <a href="index.html#story">Story</a>
+        <a href="#track">Track Order</a>
+        <a href="account.html" class="is-active" data-nav-account>Login</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-cart-btn" id="openCartBtn" aria-label="Open cart">
+          Cart <span class="nav-cart-count" id="cartCountBadge">0</span>
+        </button>
+        <button type="button" class="nav-menu-btn" id="navMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="index.html#collection">Shop</a>
+    <a href="index.html#story">Story</a>
+    <a href="#track">Track Order</a>
+    <button type="button" class="btn-primary" id="mobileCartBtn">Open Cart</button>
+  </div>
+
+  <main class="page-main">
+    <div class="container">
+      <!-- LIVE ORDER TRACKER -->
+      <section id="track" class="panel-card" style="margin-bottom:44px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;">
+          <div>
+            <span class="eyebrow">Live Status</span>
+            <h1 class="section-heading" style="margin-top:6px;">Track your order</h1>
+          </div>
+          <p class="section-lead" style="max-width:42ch;">Enter the Order ID shown after checkout (for example <strong>ZK-261227-A1B2C3</strong>) to check live packing and delivery status across any device.</p>
+        </div>
+
+        <form id="trackForm" class="track-search">
+          <input id="trackIdInput" type="text" class="input" required placeholder="Order ID (e.g. ZK-261227-A1B2C3)" style="text-transform:uppercase;" />
+          <button type="submit" class="btn-primary">Track Order</button>
+        </form>
+
+        <div id="trackResult" style="margin-top:22px;"></div>
+      </section>
+
+      <!-- CUSTOMER ACCOUNT (LOGIN / SIGN UP OR PROFILE + ORDER HISTORY) -->
+      <section id="accountSection">
+        <!-- Logged-Out View -->
+        <div id="authView" class="auth-layout">
+          <div class="panel-card">
+            <span class="eyebrow">Customer Account</span>
+            <h2 class="section-heading" style="margin:6px 0 18px;font-size:2.4rem;">Login or Sign Up</h2>
+
+            <div class="filter-row" style="margin-bottom:18px;">
+              <button type="button" class="filter-pill is-active" id="tabLoginBtn">Login</button>
+              <button type="button" class="filter-pill" id="tabSignupBtn">Sign Up</button>
+            </div>
+
+            <form id="authForm" style="display:flex;flex-direction:column;gap:13px;">
+              <div class="field" id="authNameWrap" hidden>
+                <label for="authName">Full Name *</label>
+                <input id="authName" class="input" placeholder="Your full name" />
+              </div>
+              <div class="field">
+                <label for="authPhone">10-Digit Phone Number *</label>
+                <input id="authPhone" type="tel" class="input" required placeholder="9876543210" />
+              </div>
+              <div class="field">
+                <label for="authPassword">Password *</label>
+                <input id="authPassword" type="password" class="input" required minlength="6" placeholder="Minimum 6 characters" />
+              </div>
+              <div class="field" id="authAddrWrap" hidden>
+                <label for="authAddress">Default Delivery Address (Optional)</label>
+                <textarea id="authAddress" rows="2" class="textarea" placeholder="House no, street, landmark"></textarea>
+              </div>
+              <button type="submit" class="btn-primary" id="authSubmitBtn" style="width:100%;">Login</button>
+              <p style="font-size:12px;color:var(--cream-muted);text-align:center;">Forgot password? <a href="https://wa.me/918765513540?text=Hi%20ZAIKORA%2C%20I%20forgot%20my%20account%20password%20and%20need%20help%20resetting%20it." target="_blank" rel="noopener" style="color:var(--sand);text-decoration:underline;">Reset via WhatsApp support</a></p>
+            </form>
+          </div>
+
+          <div class="panel-card" style="display:flex;flex-direction:column;justify-content:center;gap:14px;">
+            <span class="eyebrow">Why Create an Account?</span>
+            <h3 style="font-family:var(--font-serif);font-size:1.85rem;font-weight:500;">Faster reorders &amp; live tracking.</h3>
+            <ul style="list-style:none;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--cream-soft);">
+              <li>• Saved name, phone, and address for one-tap checkout</li>
+              <li>• Automatic order history with live status timeline</li>
+              <li>• Cancel pending orders before dispatch or request returns</li>
+              <li>• Free doorstep delivery within 6 km · COD / UPI</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Logged-In View -->
+        <div id="profileView" hidden>
+          <div class="account-grid">
+            <div class="panel-card" style="display:flex;flex-direction:column;gap:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <div>
+                  <span class="eyebrow">Signed In</span>
+                  <h2 id="profGreeting" style="font-family:var(--font-serif);font-size:2rem;font-weight:500;"></h2>
+                  <p id="profPhone" style="font-size:13px;color:var(--sand);"></p>
+                </div>
+                <button type="button" class="btn-secondary" id="logoutBtn" style="padding:8px 14px;font-size:12px;">Logout</button>
+              </div>
+              <form id="profileForm" style="display:flex;flex-direction:column;gap:12px;margin-top:6px;">
+                <div class="field"><label for="profName">Full Name</label><input id="profName" class="input" required /></div>
+                <div class="field"><label for="profAddr">Saved Delivery Address</label><textarea id="profAddr" rows="2" class="textarea"></textarea></div>
+                <button type="submit" class="btn-primary">Save Details</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+                <div>
+                  <span class="eyebrow">Order History</span>
+                  <h2 style="font-family:var(--font-serif);font-size:1.9rem;font-weight:500;">Your Orders</h2>
+                </div>
+                <a href="index.html#collection" class="btn-ghost">Shop More</a>
+              </div>
+              <div id="myOrdersList" style="display:flex;flex-direction:column;gap:14px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>© 2026 ZAIKORA · Mumbai, Maharashtra 400043 · FSSAI Lic. No.: 21526008003224</span>
+        <div style="display:flex;gap:20px;">
+          <a href="index.html#collection">Shop</a>
+          <a href="https://wa.me/918765513540" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="admin.html">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-header">
+      <div><h3>Your Cart</h3><p>Free delivery within 6 km · COD / UPI</p></div>
+      <button type="button" class="cart-close" id="closeCartBtn" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="promo-row">
+        <input id="promoInput" type="text" placeholder="Code (ZAIKORA10)" aria-label="Promo code" />
+        <button type="button" id="applyPromoBtn">Apply</button>
+      </div>
+      <div class="cart-totals">
+        <div class="cart-total-line"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+        <div class="cart-total-line"><span>Delivery (within 6 km)</span><span style="color:#84C898;">FREE</span></div>
+        <div class="cart-total-line is-discount" id="cartDiscountRow" hidden><span>Promo (10%)</span><span id="cartDiscount">-₹0</span></div>
+        <div class="cart-total-line is-grand"><span>Total</span><span id="cartTotal">₹0</span></div>
+      </div>
+      <button type="button" class="btn-primary" id="checkoutWhatsAppBtn" style="width:100%;">Place Order</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="firebase-service.js?v=12.0.1"></script>
+  <script src="catalog.js?v=12.0.1"></script>
+  <script src="account.js?v=12.0.1"></script>
+</body>
+</html>

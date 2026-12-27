@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — ZAIKORA</title>
+  <meta name="description" content="Origin, tasting notes, storage instructions, pack weights, and live pricing for ZAIKORA whole spices and dry fruits." />
+  <meta name="theme-color" content="#3A1118" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css?v=12.0.1" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="canonical" href="https://zaikora.netlify.app/product.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ZAIKORA" />
+  <meta property="og:image" content="https://zaikora.netlify.app/assets/og-image.jpg" />
+  <meta property="og:url" content="https://zaikora.netlify.app/product.html" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C7LCF1NZ20"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-C7LCF1NZ20');</script>
+</head>
+<body>
+  <header class="site-nav is-solid">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-brand" aria-label="ZAIKORA Home">
+        <div class="nav-logo-ring"><img src="logo.png" alt="ZAIKORA" /></div>
+        <div class="nav-brand-text">
+          <span class="nav-brand-name">ZAIKORA</span>
+          <span class="nav-brand-sub">Spices &amp; Dryfruits</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html#collection" class="is-active">Shop</a>
+        <a href="index.html#story">Story</a>
+        <a href="account.html#track">Track</a>
+        <a href="account.html" data-nav-account>Login</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-cart-btn" id="openCartBtn" aria-label="Open cart">
+          Cart <span class="nav-cart-count" id="cartCountBadge">0</span>
+        </button>
+        <button type="button" class="nav-menu-btn" id="navMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="index.html#collection">Shop</a>
+    <a href="index.html#story">Story</a>
+    <a href="index.html#craft">Craft</a>
+    <a href="index.html#gallery">Gallery</a>
+    <button type="button" class="btn-primary" id="mobileCartBtn">Open Cart</button>
+  </div>
+
+  <main class="page-main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="index.html">Home</a>
+        <span>/</span>
+        <a href="index.html#collection">Shop</a>
+        <span>/</span>
+        <span id="breadcrumbName" style="color:var(--cream);">Product</span>
+      </nav>
+
+      <div class="pdp-grid" id="pdpContainer"></div>
+
+      <section style="margin-top:76px;padding-top:44px;border-top:1px solid var(--accent-line);">
+        <span class="eyebrow">You may also like</span>
+        <h2 class="section-heading" style="margin:8px 0 26px;">More from the pantry</h2>
+        <div class="product-grid" id="relatedGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top:0;">
+        <span>© 2026 ZAIKORA · Mumbai, Maharashtra 400043 · FSSAI Lic. No.: 21526008003224</span>
+        <div style="display:flex;gap:20px;">
+          <a href="index.html#collection">All Products</a>
+          <a href="https://wa.me/918765513540" target="_blank" rel="noopener">WhatsApp</a>
+          <a href="admin.html">Admin Login</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-header">
+      <div>
+        <h3>Your Cart</h3>
+        <p>Free delivery within 6 km · COD / UPI</p>
+      </div>
+      <button type="button" class="cart-close" id="closeCartBtn" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="promo-row">
+        <input id="promoInput" type="text" placeholder="Code (ZAIKORA10)" aria-label="Promo code" />
+        <button type="button" id="applyPromoBtn">Apply</button>
+      </div>
+      <div class="cart-totals">
+        <div class="cart-total-line"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+        <div class="cart-total-line"><span>Delivery (within 6 km)</span><span style="color:#84C898;">FREE</span></div>
+        <div class="cart-total-line is-discount" id="cartDiscountRow" hidden><span>Promo (10%)</span><span id="cartDiscount">-₹0</span></div>
+        <div class="cart-total-line is-grand"><span>Total</span><span id="cartTotal">₹0</span></div>
+      </div>
+      <button type="button" class="btn-primary" id="checkoutWhatsAppBtn" style="width:100%;">Place Order</button>
+    </div>
+  </aside>
+
+  <!-- Restock Notify Me Modal -->
+  <div class="modal-backdrop" id="notifyModal" role="dialog" aria-modal="true" aria-labelledby="notifyProdTitle">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head">
+        <h2 id="notifyProdTitle">Restock Alert</h2>
+        <button type="button" class="cart-close" id="notifyCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <p style="font-size:13.5px;color:var(--cream-muted);">Leave your name and phone number — we'll notify you as soon as this item is back in stock.</p>
+      <form id="notifyForm" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field"><label for="notifyName">Your Name *</label><input id="notifyName" class="input" required placeholder="Full name" /></div>
+        <div class="field"><label for="notifyPhone">Phone / WhatsApp *</label><input id="notifyPhone" type="tel" class="input" required placeholder="10-digit number" /></div>
+        <button type="submit" class="btn-primary" style="width:100%;">Notify Me</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="firebase-service.js?v=12.0.1"></script>
+  <script src="catalog.js?v=12.0.1"></script>
+  <script src="product.js?v=12.0.1"></script>
+</body>
+</html>
