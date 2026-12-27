@@ -158,12 +158,12 @@
       sticky,
       size,
       startLoad,
-      scrub(progress) {
+      scrub(progress, instant = false) {
         targetProgress = clamp(progress);
-        if (Math.abs(targetProgress - curProgress) < 0.002) {
+        if (instant || Math.abs(targetProgress - curProgress) < 0.002) {
           curProgress = targetProgress;
         } else {
-          curProgress += (targetProgress - curProgress) * 0.26;
+          curProgress += (targetProgress - curProgress) * 0.45;
         }
         const fi = Math.round(clamp(curProgress) * (frameCount - 1));
         const n = nearest(fi);
@@ -171,7 +171,7 @@
           drawFrame(frames[n]);
           lastDrawn = n;
         }
-        return Math.abs(targetProgress - curProgress) > 0.003;
+        return !instant && Math.abs(targetProgress - curProgress) > 0.003;
       },
     };
   }
@@ -245,6 +245,7 @@
 
   const revealEls = [...document.querySelectorAll('.reveal')];
   let ticking = false;
+  let lastSy = 0;
   function updateAll() {
     ticking = false;
     const sy = window.scrollY || window.pageYOffset;
@@ -252,6 +253,13 @@
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
     if (scrollProgressFill) scrollProgressFill.style.transform = `scaleX(${clamp(sy / maxScroll)})`;
     siteNav?.classList.toggle('is-scrolled', sy > 36);
+    // Auto-hide header smoothly while scrolling down so it never blocks animations; show instantly on scroll up
+    const menuOpen = mobileDrawer?.classList.contains('is-open');
+    if (siteNav && !menuOpen) {
+      if (sy > 90 && sy > lastSy + 4) siteNav.classList.add('is-hidden');
+      else if (sy < lastSy - 4 || sy <= 90) siteNav.classList.remove('is-hidden');
+    }
+    lastSy = sy;
 
     // Guarantee NO .reveal element stays invisible even on fast jump-scroll
     for (const el of revealEls) {
@@ -271,13 +279,13 @@
 
     let needsMore = false;
 
-    // 1. Hero 44-frame pure scroll-scrub (NO autoplay — pinned full-screen on desktop, edge-to-edge uncropped on mobile)
+    // 1. Hero 44-frame instant 1-to-1 scroll-scrub (NO lag, NO autoplay — completes before scrolling off mobile!)
     if (bands.hero) {
       const hRect = bands.hero.section.getBoundingClientRect();
       const isDesktopPinned = window.innerWidth > 720;
-      const hTravel = isDesktopPinned ? Math.max(1, hRect.height - vh) : Math.max(1, hRect.height * 0.85);
+      const hTravel = isDesktopPinned ? Math.max(1, hRect.height - vh) : Math.max(1, hRect.height * 0.55);
       const hp = clamp(-hRect.top / hTravel);
-      if (bands.hero.scrub(hp)) needsMore = true;
+      bands.hero.scrub(hp, true);
       if (heroContent && !REDUCED_MOTION && isDesktopPinned) {
         heroContent.style.transform = `translate3d(0, ${(hp * -18).toFixed(1)}px, 0)`;
       } else if (heroContent) {
